@@ -1,4 +1,30 @@
-# GitHub Repository Bootstrap
+# SupportAutomationForge
+
+**Status: candidate — product readiness is deferred.**
+
+SupportAutomationForge is a proposed multi-channel customer-support operations workspace using conversation context, knowledge and authorized system lookup, and task-oriented automation to resolve repetitive requests, assist human agents, coordinate follow-up, and preserve human escalation.
+
+This repository is a prepared engineering foundation only. It does not currently ingest support channels, resolve customer cases, access external systems, automate responses, or coordinate human agents. No customer data, channel integrations, knowledge base, workflow policies, or production evaluation is connected.
+
+## Product readiness boundary
+
+Product implementation remains deferred until the project has:
+- A named accountable owner and direct evidence for distinct support buyers/users and validated workflows.
+- A precise boundary against generic helpdesk/CRM products and shared workflow orchestration.
+- Explicit channel-by-channel consent, identity, authorization, data minimization, redaction, retention/deletion, and export rules.
+- Least-privilege system connectors with scoped credentials, tenant isolation, audit, rate limits, and safe failure behavior.
+- Human escalation, approval, handoff, and override for uncertain, sensitive, financial, legal, safety, or otherwise consequential cases.
+- Clear separation between suggested drafts, agent-approved responses, and actions executed on a customer's behalf.
+- Permissioned evaluation datasets with privacy protection, intent/quality metrics, escalation recall, hallucination/error analysis, reproducible benchmarks, and security testing.
+- Documented treatment of voice, transcripts, attachments, personal data, and applicable retention/regulatory obligations.
+- Evidence of non-overlap with VoxPipe, workflow, connector, Persian-language, event, communication, and AI-evaluation capabilities.
+- An approved distribution/support model and a distinctive, legally reviewed brand.
+
+**Naming status:** SupportAutomationForge is provisional. The planning record says the current brand is not sufficiently distinctive; do not treat it as approved or cleared.
+
+Do not claim autonomous case resolution, customer satisfaction improvements, or guaranteed support cost reduction. No customer-facing automation, system action, or service-level outcome is implemented or verified.
+
+---
 
 [GitHub Repository Bootstrap — repository template for AI agent pending-work recovery](https://mojtaba-arvin.github.io/github-repository-bootstrap/)
 
