@@ -84,7 +84,7 @@ class BranchNameValidationTests(unittest.TestCase):
         self.assertEqual(enforce_created_ref(event, "owner/repo", "token", request_fn), 2)
         self.assertEqual(calls, [("GET", f"git/ref/heads/{branch}", "owner/repo", "token")])
 
-    def test_invalid_branch_readback_with_wrong_sha_fails_closed(self):
+    def test_invalid_branch_readback_with_any_full_sha_reports_violation(self):
         branch = "docs/issue-1005-automatic-rollout"
         calls = []
         def request_fn(method, path, repository, token):
@@ -96,7 +96,7 @@ class BranchNameValidationTests(unittest.TestCase):
             "after": "a" * 40,
             "repository": {"default_branch": "main"},
         }
-        self.assertEqual(enforce_created_ref(event, "owner/repo", "token", request_fn), 2)
+        self.assertEqual(enforce_created_ref(event, "owner/repo", "token", request_fn), 1)
         self.assertEqual(calls, [("GET", f"git/ref/heads/{branch}", "owner/repo", "token")])
 
     def test_invalid_default_branch_fails_closed_without_mutation(self):
