@@ -567,7 +567,7 @@
       },
       "bootstrap-manifest.schema.json": {
         "owner": "bootstrap-managed",
-        "sha256": "b961b14ff67cdb61669120b3826929d356c1eedf90d897eabdadd25a66e84ee0",
+        "sha256": "50253cb6738c1fe14ecf22dc0a4677493c02bfd9805b0c8874a11a0f75fa55e5",
         "source_path": "bootstrap-manifest.schema.json",
         "reconciliation": {
           "version": 1,
