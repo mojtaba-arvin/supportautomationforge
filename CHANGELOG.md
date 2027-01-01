@@ -4,6 +4,17 @@ All notable user-visible changes to GitHub Repository Bootstrap are recorded her
 
 ## [Unreleased]
 
+### Compatibility
+- Confirmed that the current Gateway API contract accepts Bootstrap 1.2.3 source commit `8c2fb383426f0c8123d285a7e80034011f2c8adf` for Template Update Preview and Apply; the consumer schema fixture is pinned to Gateway contract revision `46a2dcfa873018869282b223da1c90891132c29c`.
+
+## [1.2.3] - 2026-12-28
+
+### Fixed
+- Register the exact immutable Gateway Child v0.8.3 capability snapshot for Bootstrap Template Update reconciliation, with regression coverage and byte-identical historical migration-base reuse.
+
+### Compatibility
+- Add the exact Bootstrap 1.2.3 + Gateway 0.8.3 component pair for manifest schema 2, gateway-request:v1, and task-v1. Gateway runtime source acceptance remains PENDING_GATEWAY until the exact v1.2.3 source pin is accepted.
+
 ## [1.0.9] - 2026-12-25
 
 ### Fixed
