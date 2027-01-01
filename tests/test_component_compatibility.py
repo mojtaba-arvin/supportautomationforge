@@ -340,6 +340,34 @@ class ComponentCompatibilityTests(unittest.TestCase):
             expected.append(historical_0223_pair)
         if historical_0219_pair not in expected:
             expected.append(historical_0219_pair)
+        for bootstrap_version, gateway_version in (
+            ("1.0.10", "0.3.3"),
+            ("1.0.13", "0.4.0"),
+            ("1.0.14", "0.4.0"),
+            ("1.0.15", "0.4.0"),
+            ("1.1.0", "0.4.0"),
+            ("1.1.1", "0.3.3"),
+            ("1.1.1", "0.4.0"),
+            ("1.1.2", "0.3.3"),
+            ("1.1.2", "0.4.0"),
+            ("1.1.3", "0.3.3"),
+            ("1.1.3", "0.4.0"),
+            ("1.1.4", "0.3.3"),
+            ("1.1.4", "0.4.0"),
+            ("1.1.5", "0.4.0"),
+            ("1.2.0", "0.4.0"),
+            ("1.2.1", "0.4.0"),
+            ("1.2.1", "0.8.3"),
+            ("1.2.2", "0.8.3"),
+            ("1.2.3", "0.8.3"),
+        ):
+            expected.append(
+                {
+                    "github-repository-bootstrap": bootstrap_version,
+                    "github-agent-gateway": gateway_version,
+                }
+            )
+
         unsupported_pairs = [
             item["components"] for item in MATRIX["unsupported_combinations"]
         ]
@@ -364,9 +392,9 @@ class ComponentCompatibilityTests(unittest.TestCase):
         self.assertFalse(current_pair_is_explicitly_unsupported)
         actual = [item["components"] for item in MATRIX["supported_combinations"]]
         self.assertIn(current_pair, actual)
-        self.assertEqual(MATRIX["policy_version"], "1.0.40")
-        self.assertEqual(MATRIX["components"]["github-agent-gateway"]["version"], "0.3.3")
-        self.assertEqual(MATRIX["components"]["github-agent-gateway"]["commit"], "8b0b156156411db9cc4ba964e71cbe420a0dc75a")
+        self.assertEqual(MATRIX["policy_version"], "1.0.53")
+        self.assertEqual(MATRIX["components"]["github-agent-gateway"]["version"], "0.8.3")
+        self.assertEqual(MATRIX["components"]["github-agent-gateway"]["commit"], "e2735e19014b2be88633d346fc465056b153a3f2")
         self.assertCountEqual(actual, expected)
         for combination in MATRIX["supported_combinations"]:
             with self.subTest(combination=combination["id"]):
@@ -414,23 +442,23 @@ class ComponentCompatibilityTests(unittest.TestCase):
     def test_manifest_accepts_newer_gateway_version_with_immutable_commit(self):
         manifest = json.loads(json.dumps(MANIFEST))
         gateway = manifest["desired_state"]["components"]["github-agent-gateway"]
-        gateway["version"] = "0.3.3"
+        gateway["version"] = "0.8.3"
         gateway["channel"] = "stable"
         gateway["commit"] = "a" * 40
-        manifest["gateway"]["skill_version"] = "0.3.2"
+        manifest["gateway"]["skill_version"] = "0.8.2"
         manifest["gateway"]["commit"] = "a" * 40
         self.assertEqual(validate_manifest_compatibility(manifest, MATRIX), [])
 
     def test_manifest_rejects_gateway_version_below_compatibility_floor(self):
         manifest = json.loads(json.dumps(MANIFEST))
         manifest["desired_state"]["components"]["github-agent-gateway"]["version"] = "0.1.0-rc.4"
-        manifest["gateway"]["skill_version"] = "0.3.2"
+        manifest["gateway"]["skill_version"] = "0.1.0-rc.4"
         errors = validate_manifest_compatibility(manifest, MATRIX)
         self.assertTrue(any("below or outside" in error for error in errors))
 
         older_channel = json.loads(json.dumps(MANIFEST))
         older_channel["desired_state"]["components"]["github-agent-gateway"]["version"] = "0.1.0-dev.40"
-        older_channel["gateway"]["skill_version"] = "0.3.2"
+        older_channel["gateway"]["skill_version"] = "0.1.0-dev.40"
         errors = validate_manifest_compatibility(older_channel, MATRIX)
         self.assertTrue(any("below or outside" in error for error in errors))
 
