@@ -133,7 +133,7 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
         self.assertEqual(self.validate(), ACTOR_ID)
 
     def test_rejects_non_admin_effective_permission(self):
-        with self.assertRaisesRegex(ValueError, "does not prove admin permission"):
+        with self.assertRaisesRegex(ValueError, "does not prove admin access"):
             self.validate(permission="write")
 
     def test_rejects_untrusted_gateway_request_author(self):
@@ -193,7 +193,7 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
         self.assertFalse(valid_apply_run(valid, 124))
 
     def test_rejects_dispatch_result_for_another_target_run(self):
-        with self.assertRaisesRegex(ValueError, "exact target workflow run"):
+        with self.assertRaisesRegex(ValueError, "exact initialization workflow run"):
             self.validate(dispatched_run_id=999)
 
     def test_rejects_stale_permission_issue(self):
