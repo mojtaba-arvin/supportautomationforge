@@ -13,6 +13,7 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 validate_attestation = MODULE.validate_attestation
 valid_apply_run = MODULE._valid_apply_run
+valid_gateway_app_identity = MODULE._valid_gateway_app_identity
 
 GATEWAY = "example/gateway"
 TARGET = "example/project"
@@ -129,7 +130,7 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
     def validate(self, **overrides):
         return validate_attestation(**fixture(**overrides))
 
-    def test_accepts_verified_organization_admin_from_exact_gateway_app(self):
+    def test_accepts_verified_admin_permission_for_exact_actor(self):
         self.assertEqual(self.validate(), ACTOR_ID)
 
     def test_rejects_non_admin_effective_permission(self):
@@ -163,6 +164,13 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
     def test_rejects_stale_default_branch_sha(self):
         with self.assertRaisesRegex(ValueError, "exact current default-branch SHA"):
             self.validate(current_sha="b" * 40)
+
+    def test_gateway_app_identity_requires_exact_bot_login_and_user_id(self):
+        valid = {"login": "gateway-app[bot]", "id": 777, "type": "Bot"}
+        self.assertTrue(valid_gateway_app_identity(valid, "gateway-app", 777))
+        self.assertFalse(valid_gateway_app_identity({**valid, "login": "other-app[bot]"}, "gateway-app", 777))
+        self.assertFalse(valid_gateway_app_identity({**valid, "type": "User"}, "gateway-app", 777))
+        self.assertFalse(valid_gateway_app_identity({**valid, "id": 778}, "gateway-app", 777))
 
     def test_gateway_apply_run_evidence_requires_exact_successful_workflow(self):
         valid = {
