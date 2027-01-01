@@ -77,7 +77,14 @@ def fixture(permission="admin", *, actor_id=ACTOR_ID, actor_login=ACTOR,
         "protocol_version": 1, "request_id": DISPATCH_REQUEST_ID,
         "operation": "workflow.dispatch", "repository": TARGET, "capability_id": "GH-001",
         "status": "dispatched",
-        "data": {"run_id": dispatched_run_id, "head_sha": SHA, "head_branch": "main"},
+        "data": {
+            "run_id": dispatched_run_id,
+            "repository": TARGET,
+            "request_id": DISPATCH_REQUEST_ID,
+            "workflow_path": ".github/workflows/initialize-template.yml",
+            "head_sha": SHA,
+            "head_branch": "main",
+        },
     }
     permission_issue = issue(
         588, "rest.request", PERMISSION_REQUEST_ID,
