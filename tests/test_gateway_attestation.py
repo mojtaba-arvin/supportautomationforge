@@ -47,7 +47,7 @@ def issue(number, operation, request_id, params, *, state, created_at):
 
 def result_comment(request_id, status, run_id, result):
     return {
-        "user": {"login": "github-actions[bot]", "type": "Bot"},
+        "user": {"login": APP_LOGIN, "type": "Bot"},
         "body": (
             "gateway-result:v1\n\n"
             f"Request: {request_id}\n"
