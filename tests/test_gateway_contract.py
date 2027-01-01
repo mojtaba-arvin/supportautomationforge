@@ -7,7 +7,8 @@ import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-GATEWAY_SHA = "8b0b156156411db9cc4ba964e71cbe420a0dc75a"
+GATEWAY_SHA = "e2735e19014b2be88633d346fc465056b153a3f2"
+GATEWAY_SKILL_REF = "b2ae822fb827e28b7bd0f14fc0fc544c308d7991"
 TASK_SHA256 = {
     "inspect": "3d3e3f7afa4c3a408792b18ba3279151a2719137de746f15214ec18ac30b64a1",
     "test": "91a57d21cb72ae6cdc34e659debe9fe46df78470765adfef04fa20957e9dfda9",
@@ -49,12 +50,12 @@ class GatewayInstallContractTests(unittest.TestCase):
         self.assertEqual(config["gateway_repository_id"], 1485549376)
         self.assertEqual(config["gateway_app_id"], 6081322)
         self.assertEqual(config["gateway_visibility"], "public")
-        self.assertEqual(config["gateway_skill_version"], "0.3.3")
-        self.assertEqual(config["gateway_ref"], GATEWAY_SHA)
+        self.assertEqual(config["gateway_skill_version"], "0.8.3")
+        self.assertEqual(config["gateway_ref"], GATEWAY_SKILL_REF)
         self.assertEqual(lock["source"]["repository_config"], ".github/agent-gateway.json")
         self.assertEqual(lock["source"]["ref_field"], "gateway_ref")
         self.assertEqual(lock["source"]["ref"], config["gateway_ref"])
-        self.assertEqual(lock["version"], "0.3.3")
+        self.assertEqual(lock["version"], "0.8.3")
         self.assertNotIn("gateway_ref", policy)
 
     def test_gateway_capability_document_matches_pinned_baseline_digest(self):
@@ -114,12 +115,12 @@ class GatewayInstallContractTests(unittest.TestCase):
         self.assertEqual(manifest["gateway"]["repository_id"], 1485549376)
         self.assertEqual(manifest["gateway"]["app_id"], 6081322)
         self.assertEqual(manifest["gateway"]["visibility"], "public")
-        self.assertEqual(manifest["gateway"]["skill_version"], "0.3.3")
+        self.assertEqual(manifest["gateway"]["skill_version"], "0.8.3")
         gateway_component = manifest["desired_state"]["components"]["github-agent-gateway"]
         self.assertEqual(gateway_component["repository"], manifest["gateway"]["repository"])
-        self.assertEqual(gateway_component["version"], "0.3.3")
+        self.assertEqual(gateway_component["version"], "0.8.3")
         self.assertEqual(gateway_component["commit"], manifest["gateway"]["commit"])
-        self.assertEqual(manifest["gateway"]["skill_version"], "0.3.3")
+        self.assertEqual(manifest["gateway"]["skill_version"], "0.8.3")
         self.assertEqual(gateway_component["commit"], manifest["gateway"]["commit"])
         matrix = json.loads((ROOT / "component-compatibility.json").read_text(encoding="utf-8"))
         self.assertEqual(
@@ -256,7 +257,7 @@ class GatewayInstallContractTests(unittest.TestCase):
         self.assertIn("The standard Gateway path supports both Personal and Organization-owned destinations", readme)
         self.assertIn("emergency/developer fallback", readme)
         attestation_tests = (ROOT / "tests/test_gateway_attestation.py").read_text(encoding="utf-8")
-        self.assertIn("test_accepts_verified_organization_admin_from_exact_gateway_app", attestation_tests)
+        self.assertIn("test_accepts_verified_admin_permission_for_exact_actor", attestation_tests)
 
     def test_policy_gate_requires_admin_for_trusted_actor_allowlist_changes(self):
         workflow = (ROOT / ".github/workflows/policy.yml").read_text(encoding="utf-8")

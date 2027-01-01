@@ -12,6 +12,8 @@ SPEC = importlib.util.spec_from_file_location(
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 validate_attestation = MODULE.validate_attestation
+valid_apply_run = MODULE._valid_apply_run
+valid_gateway_app_identity = MODULE._valid_gateway_app_identity
 
 GATEWAY = "example/gateway"
 TARGET = "example/project"
@@ -45,7 +47,7 @@ def issue(number, operation, request_id, params, *, state, created_at):
 
 def result_comment(request_id, status, run_id, result):
     return {
-        "user": {"login": "github-actions[bot]", "type": "Bot"},
+        "user": {"login": APP_LOGIN, "type": "Bot"},
         "body": (
             "gateway-result:v1\n\n"
             f"Request: {request_id}\n"
@@ -61,7 +63,6 @@ def result_comment(request_id, status, run_id, result):
 def fixture(permission="admin", *, actor_id=ACTOR_ID, actor_login=ACTOR,
             dispatcher=APP_LOGIN, dispatcher_id=APP_ID, target=TARGET,
             fork=False, current_sha=SHA, permission_age_seconds=60,
-            permission_apply_conclusion="success", dispatch_apply_conclusion="success",
             dispatched_run_id=456):
     permission_result = {
         "protocol_version": 1, "request_id": PERMISSION_REQUEST_ID,
@@ -76,7 +77,14 @@ def fixture(permission="admin", *, actor_id=ACTOR_ID, actor_login=ACTOR,
         "protocol_version": 1, "request_id": DISPATCH_REQUEST_ID,
         "operation": "workflow.dispatch", "repository": TARGET, "capability_id": "GH-001",
         "status": "dispatched",
-        "data": {"run_id": dispatched_run_id, "head_sha": SHA, "head_branch": "main"},
+        "data": {
+            "run_id": dispatched_run_id,
+            "repository": TARGET,
+            "request_id": DISPATCH_REQUEST_ID,
+            "workflow_path": ".github/workflows/initialize-template.yml",
+            "head_sha": SHA,
+            "head_branch": "main",
+        },
     }
     permission_issue = issue(
         588, "rest.request", PERMISSION_REQUEST_ID,
@@ -100,18 +108,9 @@ def fixture(permission="admin", *, actor_id=ACTOR_ID, actor_login=ACTOR,
         "gateway_repo": {"full_name": GATEWAY, "visibility": "public", "default_branch": "main"},
         "permission_issue": permission_issue,
         "permission_comments": [result_comment(PERMISSION_REQUEST_ID, "ok", 123, permission_result)],
-        "permission_apply_run": {
-            "id": 123, "path": ".github/workflows/gateway-inbox-apply.yml",
-            "event": "workflow_dispatch", "status": "completed", "conclusion": permission_apply_conclusion,
-        },
         "dispatch_issue": dispatch_issue,
         "dispatch_comments": [result_comment(DISPATCH_REQUEST_ID, "dispatched", 124, dispatch_result)],
-        "dispatch_apply_run": {
-            "id": 124, "path": ".github/workflows/gateway-inbox-apply.yml",
-            "event": "workflow_dispatch", "status": "completed", "conclusion": dispatch_apply_conclusion,
-        },
         "policy": {"owner": "example", "trusted_actor_ids": [ACTOR_ID]},
-        "app_user": {"login": APP_LOGIN, "id": APP_ID, "type": "Bot"},
         "target_repo": {
             "full_name": target, "visibility": "public", "fork": fork,
             "default_branch": "main", "owner": {"type": "Organization", "login": "example-org"},
@@ -137,11 +136,11 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
     def validate(self, **overrides):
         return validate_attestation(**fixture(**overrides))
 
-    def test_accepts_verified_organization_admin_from_exact_gateway_app(self):
+    def test_accepts_verified_admin_permission_for_exact_actor(self):
         self.assertEqual(self.validate(), ACTOR_ID)
 
     def test_rejects_non_admin_effective_permission(self):
-        with self.assertRaisesRegex(ValueError, "does not prove admin permission"):
+        with self.assertRaisesRegex(ValueError, "does not prove admin access"):
             self.validate(permission="write")
 
     def test_rejects_untrusted_gateway_request_author(self):
@@ -172,14 +171,36 @@ class GatewayInitializationAttestationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact current default-branch SHA"):
             self.validate(current_sha="b" * 40)
 
-    def test_rejects_failed_gateway_apply_runs(self):
-        with self.assertRaisesRegex(ValueError, "permission Apply run"):
-            self.validate(permission_apply_conclusion="failure")
-        with self.assertRaisesRegex(ValueError, "dispatch Apply run"):
-            self.validate(dispatch_apply_conclusion="failure")
+    def test_gateway_app_identity_requires_exact_bot_login_and_user_id(self):
+        valid = {"login": "gateway-app[bot]", "id": 777, "type": "Bot"}
+        self.assertTrue(valid_gateway_app_identity(valid, "gateway-app", 777))
+        self.assertFalse(valid_gateway_app_identity({**valid, "login": "other-app[bot]"}, "gateway-app", 777))
+        self.assertFalse(valid_gateway_app_identity({**valid, "type": "User"}, "gateway-app", 777))
+        self.assertFalse(valid_gateway_app_identity({**valid, "id": 778}, "gateway-app", 777))
+
+    def test_gateway_apply_run_evidence_requires_exact_successful_workflow(self):
+        valid = {
+            "id": 123,
+            "path": ".github/workflows/gateway-inbox-apply.yml",
+            "event": "workflow_dispatch",
+            "status": "completed",
+            "conclusion": "success",
+        }
+        self.assertTrue(valid_apply_run(valid, 123))
+        invalid_variants = (
+            {"conclusion": "failure"},
+            {"status": "in_progress"},
+            {"event": "schedule"},
+            {"path": ".github/workflows/other.yml"},
+            {"id": 124},
+        )
+        for changes in invalid_variants:
+            with self.subTest(changes=changes):
+                self.assertFalse(valid_apply_run({**valid, **changes}, 123))
+        self.assertFalse(valid_apply_run(valid, 124))
 
     def test_rejects_dispatch_result_for_another_target_run(self):
-        with self.assertRaisesRegex(ValueError, "exact target workflow run"):
+        with self.assertRaisesRegex(ValueError, "exact initialization workflow run"):
             self.validate(dispatched_run_id=999)
 
     def test_rejects_stale_permission_issue(self):
